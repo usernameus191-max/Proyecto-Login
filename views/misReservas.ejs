@@ -1,0 +1,16 @@
+<%- include('partials/header') %>
+  <h2>Mis Reservas</h2>
+  <a class="btn" href="/reservas/nueva">Nueva Reserva</a>
+  <table>
+    <tr><th>Pasajero</th><th>Correo</th><th>Tren</th><th>Asiento</th><th>Estado</th></tr>
+    <% reservas.forEach(r => { %>
+      <tr>
+        <td><%= r.nombrePasajero %></td>
+        <td><%= r.correo %></td>
+        <td><%= r.tren ? r.tren.nombre : 'N/A' %></td>
+        <td><%= r.asiento %></td>
+        <td><%= r.estado %></td>
+      </tr>
+    <% }) %>
+  </table>
+<%- include('partials/footer') %>

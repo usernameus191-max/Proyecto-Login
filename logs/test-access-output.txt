@@ -1,0 +1,26 @@
+[2025-11-12 00:00:00] --- PRUEBA DE ACCESOS (resumen tomado de ejecución automática)
+[2025-11-12 00:00:00] Conexion establecida con mongo Atlas
+[2025-11-12 00:00:00] ✓ Usuarios ya existen en la BD
+[2025-11-12 00:00:00] ✓ Servidor iniciado en puerto 3000
+
+# Flujo: usuario normal
+[2025-11-12 00:00:05] POST /auth/login -> Status: 200
+[2025-11-12 00:00:05] ✓ Login exitoso: usuario (normal)
+[2025-11-12 00:00:06] GET /user/dashboard -> Status: 200
+[2025-11-12 00:00:06] ✓ Acceso autorizado por sesión: usuario (normal)
+[2025-11-12 00:00:06] GET /user/profile -> Status: 200
+[2025-11-12 00:00:06] GET /admin/dashboard -> ERROR: Acceso denegado: usuario (normal) intentó acceder a ruta de admin
+[2025-11-12 00:00:06] GET /admin/manage -> ERROR: Acceso denegado: usuario (normal) intentó acceder a ruta de admin
+[2025-11-12 00:00:07] POST /auth/logout -> Status: 200
+[2025-11-12 00:00:07] GET /user/dashboard -> ERROR: No autenticado o redirección a /login
+
+# Flujo: admin
+[2025-11-12 00:00:10] POST /auth/login -> Status: 200
+[2025-11-12 00:00:10] ✓ Login exitoso: admin (admin)
+[2025-11-12 00:00:11] GET /admin/dashboard -> Status: 200
+[2025-11-12 00:00:11] GET /admin/manage -> Status: 200
+[2025-11-12 00:00:11] GET /user/dashboard -> Status: 200
+[2025-11-12 00:00:12] POST /auth/logout -> Status: 200
+[2025-11-12 00:00:12] GET /admin/dashboard -> ERROR: No autenticado o redirección a /login
+
+--- FIN DEL RESUMEN ---

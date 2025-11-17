@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Usuarios - Admin</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #fff; color: #222; padding: 20px; }
+    .navbar { padding: 12px 0; margin-bottom: 18px; border-bottom: 1px solid #eee; }
+    .navbar h1 { font-size: 20px; }
+    .container { max-width: 1000px; margin: 0 auto; }
+    h2 { margin-bottom: 12px; }
+    .stats { display:flex; gap:12px; margin-bottom:12px; }
+    .stat-card { flex:1; background:#fafafa; border:1px solid #eee; padding:10px; border-radius:4px; text-align:center; }
+    .stat-card .value { font-size:20px; font-weight:700; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; }
+    thead th { background:#f7f7f7; padding:10px; text-align:left; border-bottom:1px solid #eaeaea; }
+    th, td { padding:10px; border-bottom:1px solid #f1f1f1; }
+    .badge { display:inline-block; padding:6px 10px; border-radius:4px; font-size:13px; }
+    .badge-normal { background:#efefef; }
+    .badge-admin { background:#f9eaea; color:#a00; }
+    .btn-delete { background:#e74c3c; color:#fff; border:none; padding:8px 12px; border-radius:4px; cursor:pointer; }
+    .btn-delete:disabled { background:#f0a3a3; cursor:not-allowed; }
+    .message { margin:12px 0; padding:10px; display:none; }
+    .message.success { background:#e6f4ea; color:#0a5a2a; }
+    .message.error { background:#fdecea; color:#6a1a1a; }
+    .empty-state { text-align:center; padding:18px; color:#777; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="navbar">
+      <h1>Lista de Usuarios del Sistema</h1>
+    </header>
+
+    <section>
+      <div class="stats">
+        <div class="stat-card">
+          <div class="label">Total de Usuarios</div>
+          <div class="value" id="totalUsers">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Usuarios Normales</div>
+          <div class="value" id="normalUsers">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Administradores</div>
+          <div class="value" id="adminUsers">0</div>
+        </div>
+      </div>
+
+      <div id="message" class="message"></div>
+
+      <div id="tableContainer">
+        <table>
+          <thead>
+            <tr>
+              <th>Usuario</th>
+              <th>Rol</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="usersList"></tbody>
+        </table>
+      </div>
+
+      <div id="emptyState" class="empty-state" style="display:none;">No hay usuarios registrados</div>
+    </section>
+  </div>
+
+  <script>
+    const currentUserId = '<%= user.id %>';
+    let users = [];
+
+    async function loadUsers() {
+      try {
+        const res = await fetch('/admin/api/users');
+        if (!res.ok) throw new Error('Error obteniendo usuarios');
+        users = await res.json();
+        renderUsers();
+        updateStats();
+      } catch (err) {
+        showMessage('Error: ' + err.message, 'error');
+      }
+    }
+
+    function renderUsers() {
+      const tbody = document.getElementById('usersList');
+      const empty = document.getElementById('emptyState');
+      const table = document.getElementById('tableContainer');
+
+      if (!users || users.length === 0) {
+        tbody.innerHTML = '';
+        table.style.display = 'none';
+        empty.style.display = 'block';
+        return;
+      }
+
+      table.style.display = 'block';
+      empty.style.display = 'none';
+
+      tbody.innerHTML = users.map(user => {
+        return `
+          <tr>
+            <td><strong>${user.username}</strong></td>
+            <td><span class="badge ${user.role === 'admin' ? 'badge-admin' : 'badge-normal'}">${user.role === 'admin' ? 'Admin' : 'Normal'}</span></td>
+            <td>
+              <button class="btn-delete" onclick="deleteUser('${user._id}', '${user.username}')" ${user._id === currentUserId ? 'disabled title="No puedes eliminar tu propia cuenta"' : ''}>Eliminar</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function deleteUser(userId, username) {
+      if (!confirm(`¿Eliminar usuario "${username}"?`)) return;
+      try {
+        const res = await fetch(`/admin/api/users/${userId}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (res.ok) {
+          showMessage(`Usuario "${username}" eliminado`, 'success');
+          loadUsers();
+        } else {
+          showMessage(data.message || 'Error al eliminar', 'error');
+        }
+      } catch (err) {
+        showMessage('Error: ' + err.message, 'error');
+      }
+    }
+
+    function updateStats() {
+      const total = users.length;
+      const normal = users.filter(u => u.role === 'normal').length;
+      const admin = users.filter(u => u.role === 'admin').length;
+      document.getElementById('totalUsers').textContent = total;
+      document.getElementById('normalUsers').textContent = normal;
+      document.getElementById('adminUsers').textContent = admin;
+    }
+
+    function showMessage(msg, type) {
+      const el = document.getElementById('message');
+      el.textContent = msg;
+      el.className = 'message ' + type;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 3500);
+    }
+
+    // Inicializar
+    loadUsers();
+  </script>
+</body>
+</html>

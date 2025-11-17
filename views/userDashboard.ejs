@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Usuario Normal - Sistema de Trenes</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .navbar {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+    }
+    .navbar h1 {
+      font-size: 24px;
+    }
+    .navbar a {
+      color: white;
+      text-decoration: none;
+      margin-left: 20px;
+      padding: 10px 15px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 5px;
+      transition: background 0.3s;
+    }
+    .navbar a:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+    .container {
+      background: white;
+      margin: 40px auto;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      width: 90%;
+      max-width: 800px;
+    }
+    h2 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+    .info {
+      background: #f0f0f0;
+      padding: 15px;
+      border-radius: 5px;
+      margin: 20px 0;
+    }
+    .info strong {
+      color: #667eea;
+    }
+    .alert {
+      background: #d4edda;
+      color: #155724;
+      padding: 15px;
+      border-radius: 5px;
+      margin: 20px 0;
+      border-left: 4px solid #28a745;
+    }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 30px;
+    }
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+    }
+    .btn-danger {
+      background: #dc3545;
+      color: white;
+    }
+    .btn-danger:hover {
+      transform: translateY(-2px);
+      background: #c82333;
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <h1>🚂 Sistema de Trenes - Usuario Normal</h1>
+    <div>
+      <a href="/user/profile">Perfil</a>
+      <a href="/auth/logout">Cerrar Sesión</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <h2>Bienvenido al Dashboard de Usuario Normal</h2>
+    
+    <div class="alert">
+      ✓ Has iniciado sesión correctamente como usuario normal
+    </div>
+
+    <div class="info">
+      <strong>Usuario:</strong> <span id="username"></span><br>
+      <strong>Rol:</strong> <span id="role"></span>
+    </div>
+
+    <h3>Rutas disponibles para usuario normal:</h3>
+    <ul>
+      <li>✓ <strong>/user/dashboard</strong> - Este panel (Acceso permitido)</li>
+      <li>✓ <strong>/user/profile</strong> - Tu perfil de usuario</li>
+      <li>✗ <strong>/admin/dashboard</strong> - Panel de administrador (ACCESO DENEGADO)</li>
+      <li>✗ <strong>/admin/manage</strong> - Gestión de sistema (ACCESO DENEGADO)</li>
+    </ul>
+
+    <h3>Prueba las restricciones:</h3>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="testAdminAccess()">Intentar acceder a Admin</button>
+      <button class="btn btn-danger" onclick="logout()">Cerrar Sesión</button>
+    </div>
+
+    <div id="testResult" style="margin-top: 20px;"></div>
+  </div>
+
+  <script>
+    // Obtener info del usuario desde la sesión
+    async function loadUserInfo() {
+      try {
+        const response = await fetch('/user/profile');
+        if (response.ok) {
+          const data = await response.json();
+          document.getElementById('username').textContent = data.user.username;
+          document.getElementById('role').textContent = data.user.role;
+        }
+      } catch (err) {
+        console.error('Error cargando info:', err);
+      }
+    }
+
+    // Intentar acceder a ruta de admin
+    async function testAdminAccess() {
+      const resultDiv = document.getElementById('testResult');
+      try {
+        const response = await fetch('/admin/users');
+        if (response.ok) {
+          resultDiv.innerHTML = '<div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 5px;">✓ ¡Acceso permitido! (Esto no debería pasar)</div>';
+        } else {
+          resultDiv.innerHTML = '<div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 5px;">✗ Acceso denegado - ¡Funciona correctamente! El usuario normal NO puede acceder a rutas de admin</div>';
+        }
+      } catch (err) {
+        resultDiv.innerHTML = '<div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 5px;">✗ Error: ' + err.message + '</div>';
+      }
+    }
+
+    // Cerrar sesión
+    function logout() {
+      window.location.href = '/auth/logout';
+    }
+
+    // Cargar info al inicio
+    loadUserInfo();
+  </script>
+</body>
+</html>

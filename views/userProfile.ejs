@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil Usuario - Sistema de Trenes</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .navbar {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+    }
+    .navbar h1 {
+      font-size: 24px;
+    }
+    .navbar a {
+      color: white;
+      text-decoration: none;
+      margin-left: 20px;
+      padding: 10px 15px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 5px;
+      transition: background 0.3s;
+    }
+    .navbar a:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+    .container {
+      background: white;
+      margin: 40px auto;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      width: 90%;
+      max-width: 600px;
+    }
+    h2 {
+      color: #333;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    .profile-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      border-radius: 10px;
+      text-align: center;
+      margin: 20px 0;
+    }
+    .profile-card .field {
+      margin: 15px 0;
+    }
+    .profile-card .label {
+      font-size: 12px;
+      opacity: 0.8;
+      text-transform: uppercase;
+    }
+    .profile-card .value {
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+      cursor: pointer;
+      border: none;
+      font-weight: 600;
+      transition: transform 0.2s;
+      margin: 10px;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <h1>👤 Perfil de Usuario</h1>
+    <div>
+      <a href="/user/dashboard">Dashboard</a>
+      <a href="/auth/logout">Cerrar Sesión</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <h2>Tu Perfil</h2>
+    
+    <div class="profile-card">
+      <div class="field">
+        <div class="label">Usuario</div>
+        <div class="value" id="username">-</div>
+      </div>
+      <div class="field">
+        <div class="label">Tipo de Usuario</div>
+        <div class="value" id="role">-</div>
+      </div>
+      <div class="field">
+        <div class="label">ID</div>
+        <div class="value" id="userid" style="font-size: 14px; font-family: monospace;">-</div>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 30px;">
+      <button class="btn" onclick="window.location.href='/user/dashboard'">Volver al Dashboard</button>
+      <button class="btn" onclick="window.location.href='/auth/logout'" style="background: #dc3545;">Cerrar Sesión</button>
+    </div>
+  </div>
+
+  <script>
+    async function loadProfile() {
+      try {
+        const response = await fetch('/user/profile');
+        if (response.ok) {
+          const data = await response.json();
+          document.getElementById('username').textContent = data.user.username;
+          document.getElementById('role').textContent = data.user.role;
+          document.getElementById('userid').textContent = data.user.id;
+        } else {
+          document.body.innerHTML = '<div style="text-align: center; margin-top: 50px; color: white;"><h1>❌ No autorizado</h1><p>Debes iniciar sesión primero</p><a href="/login" style="color: white; font-weight: bold;">Ir al login</a></div>';
+        }
+      } catch (err) {
+        console.error('Error:', err);
+      }
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>

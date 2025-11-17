@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+  <% if (user && user.role === 'admin') { %>
+    <h2>Bienvenido Administrador <%= user.username %></h2>
+    <p>Usa el menú para gestionar usuarios, trenes y reservaciones.</p>
+    <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 5px; border-left: 4px solid #ffc107;">
+      <strong>Opciones disponibles:</strong>
+      <ul style="margin-top: 10px;">
+        <li><a href="/admin/users" style="color: #0066cc; font-weight: bold;">👥 Gestionar Usuarios</a> - Ver, editar roles y eliminar usuarios</li>
+        <li><a href="/trenes" style="color: #0066cc; font-weight: bold;">🚂 Gestionar Trenes</a> - Ver lista de trenes</li>
+        <li><a href="/reservas" style="color: #0066cc; font-weight: bold;">🎫 Ver Reservas</a> - Ver todas las reservaciones del sistema</li>
+      </ul>
+    </div>
+  <% } else if (user) { %>
+    <h2>Bienvenido <%= user.username %></h2>
+    <p>Usa el menú para ver trenes disponibles y gestionar tus reservas.</p>
+  <% } else { %>
+    <h2>Bienvenido al sistema de reservaciones de tren</h2>
+    <p><a href="/login">Inicia sesión</a> o <a href="/register">crea una cuenta</a> para comenzar.</p>
+  <% } %>
+<%- include('partials/footer') %>
